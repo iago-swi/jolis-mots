@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { compterModifications, dater, decrireModifications, messageDEnvoi, validerPourEnvoi } from './envoi';
+import { changementsPourTelephone, compterModifications, dater, decrireModifications, libellerEnvoi, messageDEnvoi, validerPourEnvoi } from './envoi';
 import { ecrireFichier, validerFichier } from './fichier';
 import type { FichierMots, Mot } from './types';
 
@@ -27,6 +27,68 @@ describe('compterModifications', () => {
   });
   it('un mot remis comme avant ne compte pas', () => {
     expect(compterModifications([a], [{ ...{ ...a, genre: 'x' }, genre: a.genre }]).total).toBe(0);
+  });
+});
+
+describe('changementsPourTelephone', () => {
+  const brouillon = { ...c, definition: '', aCompleter: true };
+  it('un mot à compléter ajouté ne change rien sur le téléphone', () => {
+    expect(changementsPourTelephone([a], [a, brouillon])).toBe(0);
+  });
+  it('un mot complet ajouté compte', () => {
+    expect(changementsPourTelephone([a], [a, c])).toBe(1);
+  });
+  it('une note ou un « Util. » modifiés ne comptent pas', () => {
+    expect(changementsPourTelephone([a, b], [{ ...a, note: '8' }, { ...b, util: 'LL' }])).toBe(0);
+  });
+  it('un mot à compléter retouché ou supprimé ne compte pas', () => {
+    expect(changementsPourTelephone([a, brouillon], [a, { ...brouillon, definition: '(à voir)' }])).toBe(0);
+    expect(changementsPourTelephone([a, brouillon], [a])).toBe(0);
+  });
+  it('ce que montre un mot complet compte : mot, tri, genre, définition, sources', () => {
+    for (const change of [{ mot: 'Alfa' }, { tri: 'alfa' }, { genre: 'adj.' }, { definition: 'Autre.' }, { sources: ['Autre: Livre (2)'] }]) {
+      expect(changementsPourTelephone([a], [{ ...a, ...change }])).toBe(1);
+    }
+  });
+  it('un mot qui devient complet, ou cesse de l’être, compte', () => {
+    expect(changementsPourTelephone([{ ...a, aCompleter: true }], [a])).toBe(1);
+    expect(changementsPourTelephone([a], [{ ...a, aCompleter: true }])).toBe(1);
+  });
+  it('un mot complet supprimé compte', () => {
+    expect(changementsPourTelephone([a, b], [a])).toBe(1);
+  });
+  it('compte chaque mot une fois, sans dépendre de l’ordre', () => {
+    expect(changementsPourTelephone([a, b], [c, { ...b, definition: 'Autre.' }, brouillon])).toBe(3);
+  });
+});
+
+describe('libellerEnvoi', () => {
+  it('rien en attente', () => {
+    expect(libellerEnvoi({ ajoutes: 0, modifies: 0, supprimes: 0, total: 0 }, 0)).toEqual({
+      texte: 'Tout est envoyé',
+      detail: '',
+      bouton: 'Envoyer au téléphone',
+    });
+  });
+  it('rien ne change sur le téléphone : il s’agit de sauvegarder', () => {
+    expect(libellerEnvoi({ ajoutes: 2, modifies: 0, supprimes: 0, total: 2 }, 0)).toEqual({
+      texte: 'modifications pas encore sauvegardées en ligne',
+      detail: '2 mots ajoutés · rien ne change sur le téléphone',
+      bouton: 'Sauvegarder en ligne',
+    });
+    expect(libellerEnvoi({ ajoutes: 1, modifies: 0, supprimes: 0, total: 1 }, 0).texte).toBe('modification pas encore sauvegardée en ligne');
+  });
+  it('tout concerne le téléphone', () => {
+    expect(libellerEnvoi({ ajoutes: 1, modifies: 3, supprimes: 0, total: 4 }, 4)).toEqual({
+      texte: 'modifications pas encore envoyées',
+      detail: '3 mots modifiés, 1 ajouté',
+      bouton: 'Envoyer au téléphone',
+    });
+    expect(libellerEnvoi({ ajoutes: 0, modifies: 1, supprimes: 0, total: 1 }, 1).texte).toBe('modification pas encore envoyée');
+  });
+  it('une partie seulement concerne le téléphone', () => {
+    expect(libellerEnvoi({ ajoutes: 2, modifies: 3, supprimes: 0, total: 5 }, 3).detail).toBe('3 mots modifiés, 2 ajoutés · 2 sans effet sur le téléphone');
+    expect(libellerEnvoi({ ajoutes: 1, modifies: 1, supprimes: 0, total: 2 }, 1).detail).toBe('1 mot modifié, 1 ajouté · 1 sans effet sur le téléphone');
   });
 });
 

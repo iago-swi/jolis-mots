@@ -143,6 +143,8 @@ Sous Windows, l'écran « Historique de la liste » des Réglages est tiré de l
 
 Un mot enregistré apparaît aussitôt dans les écrans Mot, Quiz et Recueil de Windows. Pour le téléphone, il faut l'envoyer : en haut, l'atelier compte les mots ajoutés, modifiés ou supprimés depuis le dernier envoi, à côté du bouton **Envoyer au téléphone**. Après l'envoi, il dit : « Liste envoyée. Le téléphone la verra dans quelques minutes. »
 
+L'envoi sert aussi de sauvegarde : la liste en ligne est la seule copie hors de l'ordinateur, mots à compléter compris. Quand les modifications en attente ne changent rien de ce que le téléphone montre (un mot à compléter ajouté, une note, un « Util. »), l'atelier le dit, « rien ne change sur le téléphone », et le bouton s'appelle **Sauvegarder en ligne**.
+
 Si l'envoi échoue, faute de réseau ou parce que GitHub le refuse, l'atelier le dit et les modifications restent en attente. Si la liste en ligne a changé ailleurs, rien n'est envoyé : **Reprendre la liste en ligne** met d'abord la version de l'atelier de côté, dans un fichier daté dont il montre le chemin, puis prend la liste en ligne. L'atelier n'écrase jamais la liste en ligne.
 
 ### Comment la mémoire ramène les mots

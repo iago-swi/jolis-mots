@@ -160,7 +160,7 @@ Trois colonnes, comme sur la maquette.
 
 **À droite, l'aperçu** : la fiche telle qu'elle apparaîtra sur le téléphone, mise à jour pendant la saisie.
 
-**En haut, « Envoyer au téléphone »**, avec le nombre de modifications pas encore envoyées : le nombre de mots ajoutés, modifiés ou supprimés depuis la dernière liste envoyée. Voir la section 7.
+**En haut, « Envoyer au téléphone »**, avec le nombre de modifications pas encore envoyées : le nombre de mots ajoutés, modifiés ou supprimés depuis la dernière liste envoyée. Voir la section 7. Depuis la 1.0.8, la barre dit aussi ce qui change pour le téléphone (section 20).
 
 ### 5.5 Réglages
 
@@ -538,3 +538,22 @@ Demandé par Philippe le 25 novembre 2026 : dix minutes après un envoi de l'ate
 - Si le lancement et le bouton se suivent de près, une seule demande part ; chacun dit son résultat.
 - Une liste gardée par une version précédente, pas encore adoptée, l'est au lancement et sa bulle n'est pas remplacée par « La liste est à jour ». Au bouton, en revanche, « La liste est à jour » remplace toujours la bulle affichée : on a demandé, on a une réponse.
 - Une réponse qui n'est pas une liste, des deux côtés, compte comme une absence de connexion, jamais comme « La liste est à jour ».
+
+## 20. La barre d'envoi dit ce qui change pour le téléphone (1.0.8)
+
+### 20.1 Constat de Philippe
+
+Deux mots ajoutés dans l'atelier, laissés « à compléter », étaient annoncés comme « 2 modifications pas encore envoyées », à côté du bouton « Envoyer au téléphone ». Or le téléphone ne montre que les mots complets : ces deux mots n'y changeront rien. Le libellé promettait autre chose que ce que fait le bouton.
+
+### 20.2 Ce qui est vrai
+
+- La liste en ligne sert à deux choses : c'est ce que lit le téléphone, et c'est la seule copie de la liste hors de l'ordinateur, mots à compléter compris. Envoyer reste donc utile même quand rien ne change sur le téléphone : c'est une sauvegarde.
+- Le compteur (section 7) ne change pas : il compte toujours chaque mot ajouté, modifié ou supprimé depuis la dernière liste envoyée.
+
+### 20.3 Choix de Claude, approuvé par Philippe
+
+- Parmi les modifications en attente, l'atelier compte celles qui changent ce que le téléphone montre. Le téléphone montre un mot complet par son mot, son tri (son rang dans le recueil), son genre, sa définition et ses sources. Un mot à compléter, une note ou un « Util. » n'y changent rien. Un mot qui devient complet, ou cesse de l'être, y change quelque chose.
+- **Rien ne change sur le téléphone :** « 2 modifications pas encore sauvegardées en ligne », détail « 2 mots ajoutés · rien ne change sur le téléphone », bouton « Sauvegarder en ligne ». Après l'envoi : « Liste sauvegardée en ligne. Rien ne change sur le téléphone. »
+- **Une partie seulement concerne le téléphone :** « 5 modifications pas encore envoyées », détail « 3 mots modifiés, 2 ajoutés · 2 sans effet sur le téléphone », bouton « Envoyer au téléphone ».
+- **Tout concerne le téléphone :** rien ne change par rapport à la section 7.
+- Le message de version écrit sur la branche `donnees` (« Liste du 6 décembre 2026 : 2 mots ajoutés ») ne change pas.

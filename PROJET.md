@@ -1,6 +1,6 @@
 # Jolis Mots : notes techniques
 
-Ce document décrit le dépôt tel qu'il est à la version 1.0.7. La [conception](docs/superpowers/specs/2026-11-24-jolis-mots-design.md) dit pourquoi ; ici, on dit comment. Pour utiliser l'application, voir le [README](README.md).
+Ce document décrit le dépôt tel qu'il est à la version 1.0.8. La [conception](docs/superpowers/specs/2026-11-24-jolis-mots-design.md) dit pourquoi ; ici, on dit comment. Pour utiliser l'application, voir le [README](README.md).
 
 ## Vue d'ensemble
 
@@ -41,7 +41,7 @@ Le cœur est livré en TypeScript (`"exports": "./src/index.ts"`) : Vite le tran
 | `stockage.ts` | `lireJson`. |
 | `import.ts` | `importer`, `rapportEnMarkdown`. |
 | `atelier.ts` | La liste et la fiche de l'atelier : `proposerTri`, `groupesDeDoublons`, `compterFiltres`, `listerAtelier`, `genresUtilises`, `homonymes`, `adresseCnrtl`, `nouvelleFiche`, `nettoyerFiche`, `poserFiche`, `retirerFiche`, `lignesDeSources`. |
-| `envoi.ts` | L'envoi : `compterModifications`, `decrireModifications`, `messageDEnvoi`, `validerPourEnvoi`, `dater`. |
+| `envoi.ts` | L'envoi : `compterModifications`, `changementsPourTelephone` (parmi elles, les mots dont le téléphone montrera autre chose), `libellerEnvoi` (la phrase, le détail et le bouton de la barre), `decrireModifications`, `messageDEnvoi`, `validerPourEnvoi`, `dater`. |
 | `pont.ts` | Les types du pont entre l'application et Electron : `PontBureau` (dont `motsInconnus` et `historique`, depuis la 1.0.3), `EtatDepot`, `RaisonDepot`. |
 
 Chaque fichier a son `.test.ts` à côté, sauf `hasard.ts` et `pont.ts`.
@@ -187,7 +187,7 @@ Au lancement sur bureau, `main.ts` attend que l'atelier ait ouvert la copie loca
 La classe `Atelier` tient :
 
 - l'état de la copie (`depot`, un `EtatDepot` rendu par le pont) : le texte de la liste locale et celui de la dernière liste envoyée ou reçue ;
-- le compteur de modifications (`compterModifications`), qui compare mot par mot, par identifiant, la liste envoyée à la liste de travail : un mot enregistré trois fois compte une fois, un mot remis comme avant ne compte plus ;
+- le compteur de modifications (`compterModifications`), qui compare mot par mot, par identifiant, la liste envoyée à la liste de travail : un mot enregistré trois fois compte une fois, un mot remis comme avant ne compte plus ; `changementsPourTelephone` (`atelier.pourTelephone`) dit combien de ces mots changent ce que le téléphone montre — un mot complet : son mot, son tri, son genre, sa définition, ses sources ; un mot à compléter, une note ou un « Util. » n'y comptent pas ;
 - la fiche en cours (`brouillon`) et le mot tel qu'il est enregistré (`origine`) ; `modifiee` est vrai quand ils diffèrent, ou pour un mot nouveau qui a du texte ;
 - la question en attente (`demande`) : quitter une fiche modifiée, supprimer un mot, reprendre la liste en ligne ;
 - l'avis affiché, et `divergence`, vrai tant qu'une liste en ligne changée ailleurs n'est pas réglée.
@@ -214,7 +214,7 @@ Pendant qu'un enregistrement attend son tour (derrière une synchronisation lent
 
 Composants (`composants/atelier/`) :
 
-- `BarreEnvoi.svelte` : le titre, le compteur (« Tout est envoyé », ou le nombre de modifications et leur détail) et « Envoyer au téléphone ».
+- `BarreEnvoi.svelte` : le titre, le compteur (« Tout est envoyé », ou le nombre de modifications et leur détail) et le bouton d'envoi. Les textes viennent de `libellerEnvoi` : « Envoyer au téléphone », ou « Sauvegarder en ligne » quand rien de ce que montre le téléphone ne change (depuis la 1.0.8).
 - `ListeMots.svelte` : la recherche, les filtres Tous les mots, Complets, À compléter, À vérifier et Doublons avec leurs nombres (`compterFiltres`, qui reçoit `atelier.aVerifier`), la liste (`listerAtelier`), « Nouveau mot » et « Charger des propositions… » (un sélecteur de fichier caché sous un lien ; le fichier choisi est lu par `atelier.chargerPropositions`, puis le sélecteur est remis à zéro pour que le même fichier puisse revenir). Le filtre Doublons montre les groupes de mots liés par le même mot ou le même tri (`groupesDeDoublons`, les accents comptent), séparés par un filet ; une recherche y garde les groupes entiers. Flèches, Début et Fin parcourent la liste.
 - `FicheAtelier.svelte` : sur la première ligne, Mot, Tri, Genre (avec les genres déjà employés en suggestion, `genresUtilises`), puis Note et Util., petits (environ 4 et 5 caractères) ; leur nom entier (« Utilisé dans mes livres », l'aide de la note) est dans `title`, et dans `aria-label` pour Util. Puis les avertissements quand le mot ou le tri existe déjà (`homonymes`), les remarques et propositions, la barre de balises et la Définition (le rappel des balises est le `title` du titre « Définition »), la Source (une ligne par livre, `lignesDeSources`). En bas, toujours visibles et sur une ligne : la case « À compléter », « Ouvrir dans le CNRTL » (`adresseCnrtl`) et « Supprimer ce mot », deux liens, puis « Enregistrer » (inactif tant que rien n'a changé ; Ctrl+S fait de même). Les réglages étroits suivent la largeur de la fiche (`container-type: inline-size`) : au-dessus de 800 px, une seule première ligne où le genre a au moins 250 px (le plus long employé, « verbe trans. + verbe intrans. », en prend 210) ; sous 800 px, Mot et Tri sur la première ligne, Genre, Note et Util. sur la deuxième (`grid-template-areas`) ; sous 640 px, marges et écarts réduits ; sous 500 px, les liens se disent « CNRTL » et « Supprimer » (nom entier dans `aria-label` et `title`) et les champs de la première ligne passent en 18 px.
 - `Apercu.svelte` : la fiche telle qu'elle apparaîtra sur le téléphone (`Fiche.svelte`, dans un cadre de la largeur d'un téléphone), mise à jour pendant la saisie.

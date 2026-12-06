@@ -1,6 +1,7 @@
 import {
   appliquable,
   appliquer,
+  changementsPourTelephone,
   cleProposition,
   compterModifications,
   creerIdUnique,
@@ -82,6 +83,8 @@ const alerte = (texte: string): Avis => ({ ton: 'alerte', texte });
 const calme = (texte: string): Avis => ({ ton: 'calme', texte });
 
 const ENVOYEE = calme('Liste envoyée. Le téléphone la verra dans quelques minutes.');
+/** Dit quand l'envoi ne portait rien que le téléphone montre (mots à compléter, notes). */
+const SAUVEGARDEE = calme('Liste sauvegardée en ligne. Rien ne change sur le téléphone.');
 const SANS_GIT = alerte("Git est introuvable sur cette machine. L'atelier en a besoin pour recevoir et envoyer la liste.");
 const DIVERGENCE = alerte("La liste en ligne a changé ailleurs. Rien n'a été envoyé.");
 const CONNEXION = alerte("L'atelier a besoin d'une connexion une première fois, pour recevoir la liste.");
@@ -224,6 +227,11 @@ export class Atelier {
   /** Entre la liste envoyée et `etat.liste`. */
   readonly modifications: Modifications = $derived(
     this.disponible && this.envoyee !== null ? compterModifications(this.envoyee.mots, etat.liste.mots) : AUCUNE,
+  );
+
+  /** Parmi `modifications`, celles qui changent ce que le téléphone montre. */
+  readonly pourTelephone: number = $derived(
+    this.disponible && this.envoyee !== null ? changementsPourTelephone(this.envoyee.mots, etat.liste.mots) : 0,
   );
 
   /** Filtre et recherche de la liste de l'atelier. */
@@ -470,13 +478,15 @@ export class Atelier {
         return;
       }
       const maintenant = new Date();
+      // Relevé avant l'envoi : après, plus rien n'est en attente.
+      const reussi = this.pourTelephone > 0 ? ENVOYEE : SAUVEGARDEE;
       const message = messageDEnvoi(this.modifications, maintenant);
       const texte = ecrireFichier(dater(etat.liste, maintenant));
       const r = await this.appeler(() => this.pont.envoyer(texte, message));
       this.poser(r);
       if (r.raison === 'pret') this.divergence = false;
       if (this.illisible) this.avis = ILLISIBLE;
-      else this.avis = r.raison === 'pret' ? ENVOYEE : ECHECS_D_ENVOI[r.raison];
+      else this.avis = r.raison === 'pret' ? reussi : ECHECS_D_ENVOI[r.raison];
     }).finally(() => {
       this.envoi = false;
     });

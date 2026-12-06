@@ -1,13 +1,15 @@
 <script lang="ts">
-  import { decrireModifications } from '@jolis-mots/core';
+  import { libellerEnvoi } from '@jolis-mots/core';
   import type { Atelier } from '../../atelier.svelte';
 
   let { atelier }: { atelier: Atelier } = $props();
 
   const total = $derived(atelier.modifications.total);
+  // Sans effet sur le téléphone, l'envoi ne fait que sauvegarder : la phrase et le bouton le disent.
+  const libelle = $derived(libellerEnvoi(atelier.modifications, atelier.pourTelephone));
 </script>
 
-<!-- La barre du haut : le titre, les modifications pas encore envoyées, « Envoyer au téléphone ». -->
+<!-- La barre du haut : le titre, les modifications en attente, et le bouton qui les envoie. -->
 <header class="barre">
   <h1>Atelier</h1>
   <div class="envoi">
@@ -15,18 +17,18 @@
     {#if atelier.disponible && atelier.envoyeeConnue}
       <div class="compteur">
         {#if total === 0}
-          <p class="nombre envoye">Tout est envoyé</p>
+          <p class="nombre envoye">{libelle.texte}</p>
         {:else}
           <p class="nombre">
             <span class="chiffre">{total}</span>
-            {total === 1 ? 'modification pas encore envoyée' : 'modifications pas encore envoyées'}
+            {libelle.texte}
           </p>
-          <p class="detail">{decrireModifications(atelier.modifications)}</p>
+          <p class="detail">{libelle.detail}</p>
         {/if}
       </div>
     {/if}
     <button disabled={!atelier.disponible || !atelier.envoyeeConnue || total === 0 || atelier.envoi} onclick={() => atelier.envoyer().catch(() => undefined)}>
-      {atelier.envoi ? 'Envoi…' : 'Envoyer au téléphone'}
+      {atelier.envoi ? 'Envoi…' : libelle.bouton}
     </button>
   </div>
 </header>

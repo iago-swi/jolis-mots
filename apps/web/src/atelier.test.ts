@@ -767,6 +767,24 @@ describe('envoyer', () => {
     expect(atelier.avis).toEqual({ ton: 'calme', texte: 'Liste envoyée. Le téléphone la verra dans quelques minutes.' });
   });
 
+  it('un mot à compléter ajouté : rien pour le téléphone, et l’envoi le dit', async () => {
+    const faux = new FauxPont(ecrireFichier(locale));
+    const { atelier } = await demarrerSur(faux);
+    await atelier.enregistrer(mot('ccccc1', { mot: 'Conciliabule', tri: 'conciliabule', definition: '', aCompleter: true }));
+    expect(atelier.modifications).toMatchObject({ ajoutes: 1, total: 1 });
+    expect(atelier.pourTelephone).toBe(0);
+    await atelier.envoyer();
+    expect(faux.envois).toHaveLength(1);
+    expect(atelier.avis).toEqual({ ton: 'calme', texte: 'Liste sauvegardée en ligne. Rien ne change sur le téléphone.' });
+  });
+
+  it('une définition modifiée compte pour le téléphone', async () => {
+    const faux = new FauxPont(ecrireFichier(locale));
+    const { atelier } = await demarrerSur(faux);
+    await atelier.enregistrer({ ...fiche, definition: 'Autre définition.' });
+    expect(atelier.pourTelephone).toBe(1);
+  });
+
   it('envoi est vrai dès la demande et jusqu’à la réponse', async () => {
     const faux = new FauxPont(ecrireFichier(locale));
     const { atelier } = await demarrerSur(faux);

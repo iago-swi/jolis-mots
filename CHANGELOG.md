@@ -2,6 +2,13 @@
 
 Toutes les versions de Jolis Mots, de la plus récente à la plus ancienne. Les règles sont dans [VERSIONING.md](VERSIONING.md).
 
+## [1.0.8] - 2026-12-06
+
+### Modifié
+
+- Dans l'atelier, la barre du haut distingue ce qui change pour le téléphone de ce qui ne fait que sauvegarder la liste. Quand les modifications en attente ne changent rien de ce que le téléphone montre (un mot à compléter ajouté, une note, un « Util. »), elle dit « 2 modifications pas encore sauvegardées en ligne · rien ne change sur le téléphone », et le bouton s'appelle « Sauvegarder en ligne ». Après l'envoi : « Liste sauvegardée en ligne. Rien ne change sur le téléphone. »
+- Quand une partie seulement des modifications concerne le téléphone, la barre le précise : « 3 mots modifiés, 2 ajoutés · 2 sans effet sur le téléphone ». Le bouton reste « Envoyer au téléphone ».
+
 ## [1.0.7] - 2026-11-26
 
 ### Modifié
@@ -137,6 +144,11 @@ Première version : l'application Android. La version Windows et l'atelier pour 
 - La mise à jour de la liste en ligne : quand le téléphone a du réseau, l'application récupère au démarrage la dernière liste des mots et l'adopte au prochain mot qu'elle tire. Sans réseau, elle fonctionne avec la liste qu'elle a.
 - Un fichier à installer sur Android (`Jolis-Mots-0.1.0.apk`), avec une icône et un écran de lancement.
 
+[1.0.8]: https://github.com/iago-swi/jolis-mots/releases/tag/v1.0.8
+[1.0.7]: https://github.com/iago-swi/jolis-mots/releases/tag/v1.0.7
+[1.0.6]: https://github.com/iago-swi/jolis-mots/releases/tag/v1.0.6
+[1.0.5]: https://github.com/iago-swi/jolis-mots/releases/tag/v1.0.5
+[1.0.4]: https://github.com/iago-swi/jolis-mots/releases/tag/v1.0.4
 [1.0.3]: https://github.com/iago-swi/jolis-mots/releases/tag/v1.0.3
 [1.0.2]: https://github.com/iago-swi/jolis-mots/releases/tag/v1.0.2
 [1.0.1]: https://github.com/iago-swi/jolis-mots/releases/tag/v1.0.1
