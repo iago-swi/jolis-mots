@@ -305,7 +305,7 @@ Android ne met à jour une application installée qu'avec un APK signé par la m
 
 L'atelier est désormais la source des mots : sans l'option `--ecraser`, `npm run import` s'arrête avant d'écrire `donnees/mots.json` et le dit. Pour importer quand même, ce qui écrase la liste : `npm run import -- --ecraser`. Depuis la racine, l'import fait deux choses :
 
-1. `extraire.py` (Python et `openpyxl`) lit la feuille « Philippe » de `vocabulaire.xlsx` en lecture seule et écrit `tools/import/sortie/lignes.json` : une ligne par mot, avec les colonnes Mot, Tri, Genre, Définition, Note, Util., Source, et un indicateur pour les lignes remplies en rouge.
+1. `extraire.py` (Python et `openpyxl`) lit la feuille « Philippe » de `assets/input/data/vocabulaire.xlsx` en lecture seule et écrit `tools/import/sortie/lignes.json` : une ligne par mot, avec les colonnes Mot, Tri, Genre, Définition, Note, Util., Source, et un indicateur pour les lignes remplies en rouge.
 2. `importer.ts` vérifie l'option `--ecraser`, appelle `importer` du cœur et écrit `donnees/mots.json` et le rapport `tools/import/sortie/rapport-import.md`.
 
 Règles de l'import :
@@ -317,7 +317,7 @@ Règles de l'import :
 - Un mot retrouvé avec les mêmes `mot` et `tri` dans le `mots.json` existant garde son identifiant ; les autres en reçoivent un nouveau.
 - Le fichier est écrit dans l'ordre de `tri`. Un contrôle vérifie que `lireDefinition` ne perd aucun mot des définitions réelles.
 
-`vocabulaire.xlsx` est l'archive personnelle du propriétaire : il reste à la racine, hors de git, et n'est jamais modifié.
+`vocabulaire.xlsx` est l'archive personnelle du propriétaire : il est dans `assets/input/data/`, hors de git, et n'est jamais modifié.
 
 ## Commandes
 
