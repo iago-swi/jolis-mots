@@ -29,3 +29,9 @@ apps/android/android/
 
 # Propositions de correction produites par Claude : un fichier de travail, hors du dépôt
 propositions-de-correction*.json
+
+# Matière première : assets/input (ce que le propriétaire fournit) et assets/generated
+# (originaux en pleine définition sortis d'un outil). Elle reste sur l'ordinateur ;
+# seule la notice du dossier est publiée. Voir APP_STRUCTURE.md.
+/assets/*
+!/assets/LISEZ-MOI.txt

@@ -20,7 +20,7 @@
     "cle:android": "npm run apk -w @jolis-mots/android -- --creer-cle",
     "package:android:debug": "node scripts/maj-donnees.mjs && npm run build:android && npm run apk -w @jolis-mots/android -- --debug",
     "check": "npm run typecheck && npm run build",
-    "import": "python -I tools/import/extraire.py vocabulaire.xlsx tools/import/sortie/lignes.json && tsx tools/import/importer.ts",
+    "import": "python -I tools/import/extraire.py assets/input/data/vocabulaire.xlsx tools/import/sortie/lignes.json && tsx tools/import/importer.ts",
     "captures": "node scripts/captures.mjs"
   },
   "devDependencies": {
